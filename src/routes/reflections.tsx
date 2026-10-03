@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button, Card, Field, PageHeader, Prov, SectionTitle, inputCls } from "@/components/tandem/ui";
 
 export const Route = createFileRoute("/reflections")({
-  validateSearch: (s: Record<string, unknown>): { task?: string } => ({ task: typeof s.task === "string" ? s.task : undefined }),
+  validateSearch: (s: Record<string, unknown>): { task?: string | undefined } => ({ task: typeof s["task"] === "string" ? s["task"] : undefined }),
   head: () => ({
     meta: [
       { title: "My Reflections — Tandem" },
@@ -58,7 +58,7 @@ function Entry({ r }: { r: Reflection }) {
   );
 }
 
-function Composer({ initialTask, onDone }: { initialTask?: string; onDone: () => void }) {
+function Composer({ initialTask, onDone }: { initialTask?: string | undefined; onDone: () => void }) {
   const { state, actions } = useTandem();
   const tasks = state.tasks.filter((t) => t.savedAt);
   const [taskId, setTaskId] = useState(initialTask && tasks.some((t) => t.id === initialTask) ? initialTask : tasks[0]?.id ?? "");

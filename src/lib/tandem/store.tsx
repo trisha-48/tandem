@@ -96,7 +96,7 @@ function useTandemState() {
         if (elapsed % 8 === 4 && revealed < QUESTION_BANK.length) {
           const src = SOURCES.find((x) => x.id === s.session.sourceId);
           questions = [
-            { ...QUESTION_BANK[revealed], id: uid(), status: "active", source: src?.label ?? "Session" },
+            { ...QUESTION_BANK[revealed]!, id: uid(), status: "active", source: src?.label ?? "Session" },
             ...questions,
           ];
           revealed += 1;
