@@ -41,7 +41,7 @@ function ExpertOverview() {
   return (
     <>
       <div className="flex items-start justify-between">
-        <Greeting name={PEOPLE.expert.name} line={`${open.length} questions are waiting for you, and ${pending.length} experiences still need an outcome before they become lessons.`} />
+        <Greeting name={PEOPLE.expert.name} line={`${open.length} questions are waiting for you, and ${pending.length} experience${pending.length === 1 ? "" : "s"} still need${pending.length === 1 ? "s" : ""} an outcome before they become lessons.`} />
         <Link to="/observe" className="mt-8 inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-6 text-[15px] font-medium text-primary-foreground hover:bg-primary/90">
           <Eye className="h-4 w-4" /> Start observing
         </Link>
