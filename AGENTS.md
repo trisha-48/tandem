@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Tandem prototype state lives in a single React context (src/lib/tandem/store.tsx) persisted to localStorage; seed data in src/lib/tandem/data.ts. Why: shared library across both demo profiles without a backend, easy to swap for real persistence later.
