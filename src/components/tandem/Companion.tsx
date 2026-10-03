@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { AppWindow, ChevronDown, ChevronUp, GripHorizontal, Maximize2, Mic, MicOff, Minimize2, Pause, Play, Square } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SOURCES } from "@/lib/tandem/data";
 import { fmtTime, useTandem } from "@/lib/tandem/store";
 import { cn } from "@/lib/utils";
@@ -66,12 +66,27 @@ function MockScreenPreview({ sourceId, paused, stopped }: { sourceId: string; pa
   );
 }
 
-export function Companion() {
+export function Companion({ embedded = false }: { embedded?: boolean } = {}) {
   const { state, actions } = useTandem();
   const [open, setOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
   const [pos, setPos] = useState({ x: 24, y: 24 }); // offset from bottom-right
   const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const electron = (window as any).require ? (window as any).require("electron") : null;
+    if (!electron) return;
+    const { ipcRenderer } = electron;
+    const ro = new ResizeObserver(() => {
+      ipcRenderer.send("tandem-resize", el.scrollHeight);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const s = state.session;
 
   const onDown = (e: React.PointerEvent) => {
@@ -90,9 +105,21 @@ export function Companion() {
   const live = s.status === "observing";
 
   return (
-    <div style={{ right: pos.x, bottom: pos.y }} className="fixed z-50 w-[320px] overflow-hidden rounded-xl border border-border bg-card shadow-xl">
-      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (drag.current = null)} className="flex cursor-grab items-center gap-2 border-b border-border bg-muted/60 px-3 py-2 active:cursor-grabbing">
-        <GripHorizontal className="h-4 w-4 text-muted-foreground" />
+    <div
+  ref={rootRef}
+  style={embedded ? undefined : { right: pos.x, bottom: pos.y }}
+  className={
+    embedded
+      ? "w-[320px] overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+      : "fixed z-50 w-[320px] overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+  }
+>
+      <div
+  onPointerDown={embedded ? undefined : onDown}
+  onPointerMove={embedded ? undefined : onMove}
+  onPointerUp={embedded ? undefined : () => (drag.current = null)}
+  className="flex cursor-grab items-center gap-2 border-b border-border bg-muted/60 px-3 py-2 active:cursor-grabbing [-webkit-app-region:drag]"
+>
         <span className="font-display text-sm italic">Tandem</span>
         <span className="text-[11px] text-muted-foreground">companion preview</span>
         {state.role === "expert" && (
@@ -101,11 +128,11 @@ export function Companion() {
             {live ? fmtTime(s.elapsed) : s.status === "paused" ? "Paused" : "Idle"}
           </span>
         )}
-        <Button variant="ghost" size="sm" onPointerDown={(e) => e.stopPropagation()} onClick={() => setOpen(!open)} className={cn("h-6 w-6 p-0", state.role !== "expert" && "ml-auto")} aria-label={open ? "Collapse" : "Expand"}>
+        <Button variant="ghost" size="sm" onPointerDown={(e) => e.stopPropagation()} onClick={() => setOpen(!open)} className={cn("h-6 w-6 p-0", state.role !== "expert" && "ml-auto")+ " [-webkit-app-region:no-drag]"} aria-label={open ? "Collapse" : "Expand"}>
           {open ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
         </Button>
       </div>
-
+      
       {open && state.role === "expert" && (
         <div className="space-y-3 p-3">
           <div className="flex items-center justify-between text-xs">
@@ -136,7 +163,6 @@ export function Companion() {
               <div className="flex min-h-20 flex-col items-center justify-center px-5 py-3 text-center">
                 <AppWindow className="mb-1.5 h-4 w-4 text-muted-foreground" />
                 <p className="text-[11px] font-medium">Select a window or tab in Observe</p>
-                <Link to="/observe" className="mt-1 text-[10px] text-primary hover:underline">Choose what Tandem may see</Link>
               </div>
             ))}
           </div>
@@ -146,7 +172,6 @@ export function Companion() {
             {s.status === "observing" && <CBtn onClick={actions.pause}><Pause className="h-3.5 w-3.5" />Pause</CBtn>}
             {s.status === "paused" && <CBtn onClick={actions.resume}><Play className="h-3.5 w-3.5" />Resume</CBtn>}
             {(s.status === "observing" || s.status === "paused") && <CBtn onClick={actions.stop}><Square className="h-3.5 w-3.5" />Stop</CBtn>}
-            <Link to="/observe" className="ml-auto self-center text-xs text-primary underline-offset-2 hover:underline">Open workspace</Link>
           </div>
         </div>
       )}

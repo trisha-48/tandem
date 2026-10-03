@@ -100,6 +100,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isWidget =
+    typeof window !== "undefined" && window.location.pathname.startsWith("/widget");
+
+  if (isWidget) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TandemProvider>
+          <Outlet />
+        </TandemProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
