@@ -100,7 +100,7 @@ function SharedScreenPreview({ sourceId, status }: { sourceId: string; status: O
   );
 }
 
-function JuniorShareScreen({ task, experience, precedent }: { task: Task; experience?: Experience; precedent?: Precedent }) {
+function JuniorShareScreen({ task, experience, precedent }: { task: Task; experience: Experience | undefined; precedent: Precedent | undefined }) {
   const { state, actions } = useTandem();
   const session = state.session;
   const [reasoning, setReasoning] = useState("");
