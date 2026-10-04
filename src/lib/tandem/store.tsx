@@ -18,6 +18,12 @@ interface Session {
   elapsed: number;
   revealed: number;
   moments: Moment[];
+  transcript: { role: "user" | "agent"; text: string }[];
+  pendingPrompt: string | null;
+  taskContext: string | null;
+  awaitingTaskContext: boolean;
+  followupPending: boolean;
+  currentExperienceId: string | null;
 }
 
 interface State {
@@ -37,6 +43,12 @@ const freshSession = (): Session => ({
   elapsed: 0,
   revealed: 0,
   moments: [],
+  transcript: [],
+  pendingPrompt: null,
+  taskContext: null,
+  awaitingTaskContext: false,
+  followupPending: false,
+  currentExperienceId: null,
 });
 
 const EMPTY_STATE: State = {
@@ -53,6 +65,7 @@ const WS_URL = "ws://localhost:8787";
 
 function useTandemState() {
   const [state, setState] = useState<State>(EMPTY_STATE);
+  const [say, setSay] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -62,6 +75,7 @@ function useTandemState() {
       try {
         const msg = JSON.parse(e.data);
         if (msg.type === "state") setState(msg.state);
+        else if (msg.type === "say") setSay(msg.text);
       } catch {}
     };
     ws.onerror = (err) => console.error("Tandem WS error", err);
@@ -84,6 +98,13 @@ function useTandemState() {
     }
   };
 
+  const sendTranscriptLine = (role: "user" | "agent", text: string) => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "transcript_line", role, text }));
+    }
+  };
+
   const actions = useMemo(
     () => ({
       setRole: (role: Role) => send("setRole", [role]),
@@ -94,7 +115,8 @@ function useTandemState() {
       resume: () => send("resume"),
       stop: () => send("stop"),
       toggleMic: () => send("toggleMic"),
-      pushFrame: (dataUrl: string) => sendFrame(dataUrl),
+      clearPendingPrompt: () => send("clearPendingPrompt"),
+      buildWorkMap: () => send("buildWorkMap"),
       discardSession: () => send("discardSession"),
       removeMoment: (id: string) => send("removeMoment", [id]),
       setQuestion: (id: string, status: Question["status"]) => send("setQuestion", [id, status]),
@@ -108,11 +130,15 @@ function useTandemState() {
       deleteExperience: (id: string) => send("deleteExperience", [id]),
       saveAnalysis: (id: string, analysis: Analysis) => send("saveAnalysis", [id, analysis]),
       addReflection: (r: Omit<Reflection, "id" | "createdAt">) => send("addReflection", [r]),
+      pushFrame: (dataUrl: string) => sendFrame(dataUrl),
+      pushTranscript: (role: "user" | "agent", text: string) => sendTranscriptLine(role, text),
     }),
     []
   );
 
-  return { state, actions };
+  const clearSay = () => setSay(null);
+
+  return { state, actions, say, clearSay };
 }
 
 type Ctx = ReturnType<typeof useTandemState>;
