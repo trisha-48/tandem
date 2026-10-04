@@ -14,7 +14,6 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FollowUpsRouteImport } from './routes/follow-ups'
 import { Route as ObserveRouteImport } from './routes/observe'
 import { Route as ReflectionsRouteImport } from './routes/reflections'
-import { Route as WidgetRouteImport } from './routes/widget'
 import { Route as ExperiencesIndexRouteImport } from './routes/experiences.index'
 import { Route as ExperiencesIdRouteImport } from './routes/experiences.$id'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
@@ -45,11 +44,6 @@ const ReflectionsRoute = ReflectionsRouteImport.update({
   path: '/reflections',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WidgetRoute = WidgetRouteImport.update({
-  id: '/widget',
-  path: '/widget',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ExperiencesIndexRoute = ExperiencesIndexRouteImport.update({
   id: '/experiences/',
   path: '/experiences/',
@@ -77,7 +71,6 @@ export interface FileRoutesByFullPath {
   '/follow-ups': typeof FollowUpsRoute
   '/observe': typeof ObserveRoute
   '/reflections': typeof ReflectionsRoute
-  '/widget': typeof WidgetRoute
   '/experiences/$id': typeof ExperiencesIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/experiences/': typeof ExperiencesIndexRoute
@@ -89,7 +82,6 @@ export interface FileRoutesByTo {
   '/follow-ups': typeof FollowUpsRoute
   '/observe': typeof ObserveRoute
   '/reflections': typeof ReflectionsRoute
-  '/widget': typeof WidgetRoute
   '/experiences/$id': typeof ExperiencesIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/experiences': typeof ExperiencesIndexRoute
@@ -102,7 +94,6 @@ export interface FileRoutesById {
   '/follow-ups': typeof FollowUpsRoute
   '/observe': typeof ObserveRoute
   '/reflections': typeof ReflectionsRoute
-  '/widget': typeof WidgetRoute
   '/experiences/$id': typeof ExperiencesIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/experiences/': typeof ExperiencesIndexRoute
@@ -116,7 +107,6 @@ export interface FileRouteTypes {
     | '/follow-ups'
     | '/observe'
     | '/reflections'
-    | '/widget'
     | '/experiences/$id'
     | '/tasks/$taskId'
     | '/experiences/'
@@ -128,7 +118,6 @@ export interface FileRouteTypes {
     | '/follow-ups'
     | '/observe'
     | '/reflections'
-    | '/widget'
     | '/experiences/$id'
     | '/tasks/$taskId'
     | '/experiences'
@@ -140,7 +129,6 @@ export interface FileRouteTypes {
     | '/follow-ups'
     | '/observe'
     | '/reflections'
-    | '/widget'
     | '/experiences/$id'
     | '/tasks/$taskId'
     | '/experiences/'
@@ -153,7 +141,6 @@ export interface RootRouteChildren {
   FollowUpsRoute: typeof FollowUpsRoute
   ObserveRoute: typeof ObserveRoute
   ReflectionsRoute: typeof ReflectionsRoute
-  WidgetRoute: typeof WidgetRoute
   ExperiencesIdRoute: typeof ExperiencesIdRoute
   TasksTaskIdRoute: typeof TasksTaskIdRoute
   ExperiencesIndexRoute: typeof ExperiencesIndexRoute
@@ -197,13 +184,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReflectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/widget': {
-      id: '/widget'
-      path: '/widget'
-      fullPath: '/widget'
-      preLoaderRoute: typeof WidgetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/experiences/': {
       id: '/experiences/'
       path: '/experiences'
@@ -241,7 +221,6 @@ const rootRouteChildren: RootRouteChildren = {
   FollowUpsRoute: FollowUpsRoute,
   ObserveRoute: ObserveRoute,
   ReflectionsRoute: ReflectionsRoute,
-  WidgetRoute: WidgetRoute,
   ExperiencesIdRoute: ExperiencesIdRoute,
   TasksTaskIdRoute: TasksTaskIdRoute,
   ExperiencesIndexRoute: ExperiencesIndexRoute,
