@@ -85,9 +85,14 @@ wss.on("connection", (ws) => {
     } catch {
       return;
     }
-    if (msg.type !== "action") return;
-    applyAction(msg.name, msg.args ?? []);
-    broadcast();
+    if (msg.type === "action") {
+      applyAction(msg.name, msg.args ?? []);
+      broadcast();
+    } else if (msg.type === "frame") {
+      console.log(`[tandem] received frame (${msg.image?.length ?? 0} base64 chars)`);
+      // Next step: send this frame to Claude's vision API and turn
+      // what changed into an event / contextual question.
+    }
   });
 
   ws.on("close", () => clients.delete(ws));

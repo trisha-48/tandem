@@ -77,6 +77,13 @@ function useTandemState() {
     }
   };
 
+  const sendFrame = (dataUrl: string) => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "frame", image: dataUrl }));
+    }
+  };
+
   const actions = useMemo(
     () => ({
       setRole: (role: Role) => send("setRole", [role]),
@@ -87,6 +94,7 @@ function useTandemState() {
       resume: () => send("resume"),
       stop: () => send("stop"),
       toggleMic: () => send("toggleMic"),
+      pushFrame: (dataUrl: string) => sendFrame(dataUrl),
       discardSession: () => send("discardSession"),
       removeMoment: (id: string) => send("removeMoment", [id]),
       setQuestion: (id: string, status: Question["status"]) => send("setQuestion", [id, status]),
